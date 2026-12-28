@@ -143,3 +143,13 @@ Combined Pad Foundation Design
 .. autofunction:: FoundationDesign.CombinedFootingDesign.col_2_punching_shear_column_face
 .. autofunction:: FoundationDesign.CombinedFootingDesign.col_2_punching_shear_check_1d
 .. autofunction:: FoundationDesign.CombinedFootingDesign.col_2_punching_shear_check_2d
+
+Pile Cap Analysis and Design
+----------------------------
+.. autoclass:: FoundationDesign.ColumnLoad
+   :members:
+.. autoclass:: FoundationDesign.PileCapAnalysis
+   :members:
+.. autoclass:: FoundationDesign.PileCapDesign
+   :members:
+   :private-members:

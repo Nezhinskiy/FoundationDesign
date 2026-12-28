@@ -111,11 +111,57 @@ This shows the bending moment with the design value at the column face.
 The shear force plot shows the critical shear force at a distance of 1d from the column face.
 ![Image](https://github.com/kunle009/FoundationDesign/blob/main/assets/shear_force.jpg?raw=true)
 
+## Pile cap bending analysis and flexural design
+
+`PileCapAnalysis` takes the cap plan dimensions at construction. Configure pile
+positions, cap depth, column geometry and actions, and surcharge through
+separate methods. It analyses bending in both principal directions with
+continuous beam models and includes factored concrete self-weight. Supported
+pile counts are 2, 4, 5, 6, 7, 8, 9, and 10.
+For a centered preset, `PileCapAnalysis.standard_layout()` generates the pile
+coordinates and the minimum cap plan dimensions from pile count, pile diameter,
+spacing ratio, and clear edge distance. The default spacing ratio is 2.5D; the
+result still needs to be checked against the project's geotechnical and
+construction requirements.
+
+```python
+from FoundationDesign import PileCapAnalysis, PileCapDesign
+
+layout = PileCapAnalysis.standard_layout(
+    pile_count=4, pile_diameter=400, spacing_ratio=3.0, edge_distance=150,
+)
+analysis = PileCapAnalysis(layout["foundation_length"], layout["foundation_width"])
+analysis.set_pile_positions(layout["pile_positions"], pile_diameter=400, pile_embedment=100)
+analysis.foundation_loads(foundation_thickness=900, concrete_unit_weight=25)
+analysis.add_column_geometry(layout["foundation_length"] / 2,
+                             layout["foundation_width"] / 2,
+                             length=450, width=450)
+analysis.column_axial_loads(permanent_axial_load=700, imposed_axial_load=200)
+analysis.surcharge_loads(permanent_surcharge_load=5, imposed_surcharge_load=10)
+analysis.pile_capacities(allowable_compression=1350, allowable_tension=250,
+                         allowable_shear=100)
+design = PileCapDesign(analysis, fck=30, fyk=500, concrete_cover=50,
+                       bar_diameter_x=20, bar_diameter_y=20)
+print(design.get_design_moment_X())
+print(design.flexural_reinforcement_X())
+```
+
+`PileCapDesign` follows the pad foundation design API for design moments,
+one-way shear, required reinforcement, reinforcement provision, and column
+punching checks at the column face and at 1d and 2d. It also exposes elastic
+rigid-cap pile axial demands, pile punching checks, and corner-pile shear
+checks. Supply column footprint dimensions through `add_column_geometry`; supply the pile
+diameter through `set_pile_positions` to run pile punching checks. Configure
+optional pile capacities with `pile_capacities` to run pile utilization checks.
+
+The beam bending model and rigid-cap pile reaction model are separate design
+idealizations. Pile geotechnical capacities, tension resistance, anchorage,
+detailing, and strut-and-tie verification still require project-specific
+checks.
+
 ## Future Works
 
 Planned work for the Python package includes:
-
-- Pile cap analysis and design for four to ten piles.
 - Raft, strip, and strap footing design.
 - PDF report generation from the Python package.
 
